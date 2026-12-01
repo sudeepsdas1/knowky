@@ -1,14 +1,34 @@
 # Knowky 🧠⭐
 
-A fun general-knowledge app for kids aged 5–13.
+A fun general-knowledge app for kids aged 5–13, in a sky-blue theme.
 
-- **Knowky Facts**: swipe up and down through fact cards. Each card has a picture, a topic, a short fact and a "Tell me more" explanation. You earn ⭐ points for every new fact (+10) and every explanation you open (+5).
-- **Trivia, Global Topics**: type a topic (for example "Planets" or "Sharks") and post it, or join a topic someone else posted. You get 20 questions with 30 seconds each, and whoever gets the most right wins.
-- **Random Trivia**: a match with mixed general-knowledge questions, no topic needed.
-- **Solo Mode**: practise alone on any topic, with 10 or 20 questions.
-- **Profile**: your name, avatar, discovery points, trivia rating (+30 for a win, −20 for a loss, +5 for a draw), record and recent games.
+- **Knowky Facts:** 400 fact cards (10 topics × 40) in a swipeable card stack. Each card is 30% real photo and 70% text, split into the main fact and a "Learn more" explanation. There are no pop-ups.
+  - **Swipe up** for the next card and **swipe down** to go back.
+  - **Swipe left** to save a card to your Profile and **swipe right** to share it.
+  - Every new fact you view earns **+1 ⭐**.
+- **Trivia:** every game is **20 questions in 30 seconds**, and the most correct answers wins.
+  - **Global Topics:** type a topic (like "Planets") and post it, or join a topic someone else posted.
+  - **Random Trivia:** mixed questions against another player.
+  - **Solo Mode:** play alone on any topic.
+- **Trophies 🏆** depend on how well you play:
+  - A win earns +10, plus 2 for every answer you win by.
+  - A draw earns +3.
+  - A loss takes away 3, plus 1 for every answer you lose by (at most −15).
+  - Solo games earn +1 trophy for every 2 correct answers.
+- **Profile:** your name, avatar, streak counter, a 7-day streak meter, stats, saved facts and recent games.
 
-> **No database:** Knowky doesn't save anything. Everything is kept in memory and resets when the app is closed. Because there's no server, the other players in Trivia are simulated on the phone, so the app works fully offline.
+> **No database:** Knowky has no server and no account. A small record (stars, trophies, saved facts and the days you opened the app) is kept only on the phone, because the streak and saved facts need to remember earlier days. The other Trivia players are simulated on the phone.
+
+> **Pictures:** when GitHub builds the APK, it downloads real photos from Wikipedia / Wikimedia Commons (`scripts/fetch-images.mjs`) and packs them into the app, so they work offline. Each photo shows its creator and licence. If a photo couldn't be downloaded, the app tries to load it online, otherwise it shows a coloured placeholder.
+
+> **Fonts:** "Feather Bold" and "Duolingo Sans" are Duolingo's own fonts and can't be shared freely, so the app uses the free look-alikes **Baloo 2** and **Nunito**. If you have licensed copies, name them `feather-bold.woff2` and `duolingo-sans.woff2`, put them in `www/fonts/`, and the app will use them automatically.
+
+## Updating an existing GitHub repository
+If you already uploaded an older version of Knowky:
+1. Unzip the new `knowky.zip` and turn on **hidden items** in File Explorer.
+2. On GitHub, open your repository and click **Add file → Upload files**.
+3. Drag **everything inside** the `knowky` folder onto the page, including `.github`, `android`, `scripts`, `www`, `package.json` and `package-lock.json`. Files with the same name get replaced.
+4. Click **Commit changes**. A new build starts on its own, and the new APK appears under **Releases** in about 10 minutes.
 
 ---
 
@@ -57,7 +77,7 @@ Replace `YOUR-USERNAME` with your GitHub username. If Git asks for a password, u
 1. Open the **Actions** tab of your repository.
 2. If GitHub asks, click **"I understand my workflows, go ahead and enable them"**.
 3. The build **Build Knowky APK** starts automatically after every upload or push. To start one by hand, click **Build Knowky APK → Run workflow**.
-4. Wait about 5–10 minutes until it shows a green ✅.
+4. Wait about 5–12 minutes until it shows a green ✅. The "Download real pictures" step takes a couple of minutes.
 
 ### Step 4: Download the APK
 Use either of these:
@@ -73,12 +93,12 @@ Use either of these:
 ---
 
 ## Making changes
-- **Facts:** edit `www/js/data-facts.js`.
-- **Trivia questions and topics:** edit `www/js/data-questions.js`. Write the correct answer first; the app shuffles the options. Each topic needs at least 20 questions. The `keywords` list controls which typed topics map to it.
+- **Facts:** edit `www/js/data-facts.js`. Each fact is `[Wikipedia article for the picture, fact, explanation]`.
+- **Trivia questions and topics:** edit `www/js/data-questions.js`. Write the correct answer first; the app shuffles the options. Each topic needs at least 20 questions. The `keywords` list controls which typed topics map to it, and `cover` is the Wikipedia article used for the topic's picture.
 - **Design:** edit `www/css/styles.css`.
 - **App logic:** edit `www/js/app.js`.
 
-To preview changes on your computer, open `www/index.html` in Chrome. Press F12 and turn on the phone view with the device toolbar. Commit or push the changes and GitHub builds a new APK automatically.
+To preview changes on your computer, open `www/index.html` in Chrome. Use the arrow keys to swipe cards; pictures appear only in the built app, or after running `npm install` and `npm run images`. Press F12 and turn on the phone view with the device toolbar. Commit or push the changes and GitHub builds a new APK automatically.
 
 ## Troubleshooting
 | Problem | Fix |
@@ -96,16 +116,18 @@ To preview changes on your computer, open `www/index.html` in Chrome. Press F12 
 ```
 knowky/
 ├── .github/workflows/build-apk.yml   ← GitHub builds the APK with this
-├── android/                          ← Android project (generated by Capacitor, custom icon & splash)
+├── scripts/fetch-images.mjs          ← downloads the Wikipedia photos during the build
+├── android/                          ← Android project (sky-blue icon & splash)
 ├── www/                              ← the app itself
 │   ├── index.html
 │   ├── css/styles.css
 │   ├── fonts/                        ← bundled fonts (works offline)
 │   └── js/
 │       ├── app.js                    ← all app logic
-│       ├── data-facts.js             ← 48 fact cards
-│       ├── data-questions.js         ← 8 topics × 20 questions
-│       └── vendor/                   ← Capacitor runtime (Android back button)
+│       ├── data-facts.js             ← 400 fact cards (10 topics × 40)
+│       ├── data-questions.js         ← 10 topics × 20 trivia questions
+│       ├── image-manifest.js         ← filled in automatically during the build
+│       └── vendor/                   ← Capacitor runtime (back button, share sheet)
 ├── capacitor.config.json
 ├── package.json / package-lock.json
 └── README.md

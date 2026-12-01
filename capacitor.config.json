@@ -3,7 +3,7 @@
   "appName": "Knowky",
   "webDir": "www",
   "android": {
-    "backgroundColor": "#FFF8EC"
+    "backgroundColor": "#E8F6FF"
   },
   "plugins": {
     "SystemBars": {
